@@ -35,3 +35,4 @@ This is the source workspace for CreditWise Mini, branded in the UI as **CreditP
 
 - First local MVP is implemented: local auth, profile, recommendations, manual/CSV transactions, charts, admin metrics, tests, and README.
 - Dev server uses a build-then-run backend script instead of a TypeScript watcher because the watcher was unstable in this workspace.
+- Presentation polish update (2026-12-23): bundled official issuer card artwork locally for all marketplace matches, added password confirmation and stronger account validation, prevented self-assigned admin roles, replaced predictable demo tokens with random in-memory sessions, and fixed leading-zero behavior in profile money fields. Transactions now have an owner-only Remove action, and the portfolio Admin screen is hidden from the consumer experience. Full Jest/Vite validation remains blocked by the recorded local process stall.

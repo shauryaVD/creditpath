@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 import { useEffect, useState } from "react";
-import { addTransaction, getTransactions, uploadTransactions } from "../api";
+import { addTransaction, deleteTransaction, getTransactions, uploadTransactions } from "../api";
 import { CategoryChart, MonthlyTrendChart } from "../ui/Charts";
 import { categories, SpendingCategory, SpendingSummary, Transaction } from "../types";
 
@@ -8,6 +8,8 @@ export function Transactions() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [summary, setSummary] = useState<SpendingSummary | null>(null);
   const [form, setForm] = useState({ date: "2026-06-28", merchant: "", category: "Groceries" as SpendingCategory, amount: 25 });
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
   async function refresh() {
     const data = await getTransactions();
@@ -21,9 +23,24 @@ export function Transactions() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    setError("");
     await addTransaction(form);
     setForm({ ...form, merchant: "", amount: 25 });
     await refresh();
+  }
+
+  async function handleDelete(transaction: Transaction) {
+    if (!window.confirm(`Remove ${transaction.merchant} for $${transaction.amount.toFixed(2)}?`)) return;
+    setDeletingId(transaction.id);
+    setError("");
+    try {
+      await deleteTransaction(transaction.id);
+      await refresh();
+    } catch {
+      setError("We could not remove that transaction. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   async function handleCsv(file: File) {
@@ -96,6 +113,7 @@ export function Transactions() {
                   <th className="px-3 py-2">Merchant</th>
                   <th className="px-3 py-2">Category</th>
                   <th className="px-3 py-2 text-right">Amount</th>
+                  <th className="px-3 py-2 text-right"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -105,11 +123,17 @@ export function Transactions() {
                     <td className="px-3 py-2 font-semibold">{tx.merchant}</td>
                     <td className="px-3 py-2">{tx.category}</td>
                     <td className="px-3 py-2 text-right font-semibold">${tx.amount.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right">
+                      <button className="text-xs font-semibold text-red-700 underline disabled:cursor-not-allowed disabled:opacity-50" type="button" onClick={() => void handleDelete(tx)} disabled={deletingId === tx.id}>
+                        {deletingId === tx.id ? "Removing…" : "Remove"}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {error ? <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div> : null}
         </section>
       </div>
 

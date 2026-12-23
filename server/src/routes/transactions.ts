@@ -26,5 +26,14 @@ export function transactionRoutes(transactions: TransactionRepository) {
     return res.status(201).json({ transactions: rows, summary: summarizeSpending(rows) });
   });
 
+  router.delete("/:id", (req: AuthedRequest, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: "Invalid transaction id" });
+
+    const deleted = transactions.deleteByIdForUser(id, req.user!.id);
+    if (!deleted) return res.status(404).json({ error: "Transaction not found" });
+    return res.status(204).send();
+  });
+
   return router;
 }

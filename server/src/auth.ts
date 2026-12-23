@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 import { NextFunction, Request, Response } from "express";
 import { UserRepository } from "./repositories/users";
 import { User } from "./types";
@@ -6,6 +7,8 @@ import { User } from "./types";
 export interface AuthedRequest extends Request {
   user?: User;
 }
+
+const demoSessions = new Map<string, number>();
 
 export function publicUser(user: User) {
   return {
@@ -17,13 +20,13 @@ export function publicUser(user: User) {
 }
 
 export function createDemoToken(userId: number) {
-  return Buffer.from(`demo:${userId}`).toString("base64url");
+  const token = randomBytes(32).toString("base64url");
+  demoSessions.set(token, userId);
+  return token;
 }
 
 export function readDemoToken(token: string) {
-  const decoded = Buffer.from(token, "base64url").toString("utf8");
-  const [, id] = decoded.split(":");
-  return decoded.startsWith("demo:") ? Number(id) : NaN;
+  return demoSessions.get(token) ?? NaN;
 }
 
 export async function hashPassword(password: string) {

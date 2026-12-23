@@ -103,9 +103,9 @@ export function Recommendations() {
         <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
           <div>
             <h2 className="text-2xl font-bold">Cards ranked for you</h2>
-            <p className="mt-1 text-sm text-muted">Official apply links only. No affiliate redirects in this MVP.</p>
+            <p className="mt-1 text-sm text-muted">Official issuer card artwork and apply links. No affiliate redirects in this MVP.</p>
           </div>
-          <div className="text-sm font-semibold text-muted">Issuer data checked {topCard?.sourceVerifiedAt ?? "2026-08-10"}</div>
+          <div className="text-sm font-semibold text-muted">Issuer artwork refreshed {topCard?.sourceVerifiedAt ?? "2026-12-23"}</div>
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
           {isLoading ? <div className="rounded-md border border-line bg-white p-5 text-sm text-muted">Loading ranked card matches…</div> : null}
@@ -135,6 +135,7 @@ function CardResult({ card, rank }: { card: CardProductMatch; rank: number }) {
             <span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-bold text-brand-700">{card.matchScore}% fit</span>
           </div>
           <CardArt card={card} />
+            <div className="mt-3 text-center text-xs font-medium text-muted">Official {card.issuer} card artwork</div>
         </div>
         <div className="space-y-4 p-5">
           <div>
@@ -187,30 +188,15 @@ function CardArt({ card, featured = false }: { card: CardProductMatch; featured?
   if (card.imageUrl && !imageFailed) {
     return (
       <div className={`card-photo ${featured ? "mt-8" : ""}`}>
-        <img src={card.imageUrl} alt={`${card.issuer} ${card.name} card`} onError={() => setImageFailed(true)} />
+        <img src={card.imageUrl} alt={`${card.issuer} ${card.name} card`} loading={featured ? "eager" : "lazy"} decoding="async" onError={() => setImageFailed(true)} />
       </div>
     );
   }
 
   return (
-    <div className={`card-art card-art-${card.art.tone} ${featured ? "mt-8" : ""}`}>
-      <div className="card-art-shine" />
-      <div className="relative z-[1] flex h-full flex-col justify-between">
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="text-sm font-bold">{card.issuer}</div>
-            <div className="mt-1 max-w-[12rem] text-xl font-black leading-tight">{card.name}</div>
-          </div>
-          <div className="rounded-full bg-white/20 px-2 py-1 text-xs font-bold">{card.network}</div>
-        </div>
-        <div>
-          <div className="mb-5 h-9 w-12 rounded-md border border-white/30 bg-white/30" />
-          <div className="flex items-end justify-between">
-            <div className="font-mono text-sm tracking-normal">•••• {card.art.last4}</div>
-            <div className="text-right text-xs font-bold uppercase tracking-normal">{card.cardType}</div>
-          </div>
-        </div>
-      </div>
+    <div className={`card-image-unavailable ${featured ? "mt-8" : ""}`}>
+      <div className="text-sm font-bold text-ink">Issuer card image unavailable</div>
+      <div className="mt-1 text-sm text-muted">View the current product design on the issuer site.</div>
     </div>
   );
 }

@@ -44,6 +44,11 @@ export class TransactionRepository {
       .map(mapTransaction);
   }
 
+  deleteByIdForUser(id: number, userId: number) {
+    const result = this.db.prepare("DELETE FROM transactions WHERE id = ? AND user_id = ?").run(id, userId);
+    return result.changes > 0;
+  }
+
   all(): Transaction[] {
     return this.db.prepare("SELECT * FROM transactions").all().map(mapTransaction);
   }

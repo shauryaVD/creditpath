@@ -29,7 +29,7 @@ interface CardProduct {
   premium?: boolean;
 }
 
-const SOURCE_VERIFIED_AT = "2026-08-10";
+const SOURCE_VERIFIED_AT = "2026-12-23";
 
 const cards: CardProduct[] = [
   {
@@ -46,7 +46,7 @@ const cards: CardProduct[] = [
     officialUrl: "https://www.americanexpress.com/en-ca/credit-cards/cobalt-card/",
     sourceLabel: "American Express Canada",
     sourceVerifiedAt: SOURCE_VERIFIED_AT,
-    imageUrl: "https://icm.aexp-static.com/Internet/internationalcardshop/en_ca/images/cards/American_Express_Cobalt_Card.png",
+    imageUrl: "/cards/amex-cobalt.png",
     badges: ["Premium rewards", "Travel transfer value", "High food earn"],
     art: { tone: "black", last4: "7997" },
     rewardRates: {
@@ -77,6 +77,7 @@ const cards: CardProduct[] = [
     officialUrl: "https://www.scotiabank.com/ca/en/personal/credit-cards/american-express/gold-card.html",
     sourceLabel: "Scotiabank",
     sourceVerifiedAt: SOURCE_VERIFIED_AT,
+    imageUrl: "/cards/scotia-gold-amex.png",
     badges: ["Travel rewards", "Scene+ points", "Strong grocery fit"],
     art: { tone: "gold", last4: "1120" },
     rewardRates: {
@@ -107,8 +108,7 @@ const cards: CardProduct[] = [
     officialUrl: "https://www.tangerine.ca/en/personal/spend/credit-cards/money-back-credit-card",
     sourceLabel: "Tangerine",
     sourceVerifiedAt: SOURCE_VERIFIED_AT,
-    imageUrl:
-      "https://www.tangerine.ca/adobe/dynamicmedia/deliver/dm-aid--5bd028ad-2b62-42ba-aa1b-adb5d39879c0/world-18x6-en.png?quality=100&preferwebp=true",
+    imageUrl: "/cards/tangerine-money-back.png",
     badges: ["No annual fee", "Custom categories", "Cash back"],
     art: { tone: "orange", last4: "2005" },
     noFee: true,
@@ -128,8 +128,7 @@ const cards: CardProduct[] = [
     officialUrl: "https://www.bmo.com/main/personal/credit-cards/bmo-cashback-mastercard/",
     sourceLabel: "BMO",
     sourceVerifiedAt: SOURCE_VERIFIED_AT,
-    imageUrl:
-      "https://www.bmo.com/dam_asset/transform/c8bc7f50-d78b-49a2-b325-55e39d148bed/c3edbe0b-bmo-cashback-mastercard-desktop?format=png&quality=100",
+    imageUrl: "/cards/bmo-cashback-mastercard.webp",
     badges: ["No annual fee", "Grocery cashback", "Simple rewards"],
     art: { tone: "blue", last4: "0301" },
     rewardRates: {
@@ -161,7 +160,7 @@ const cards: CardProduct[] = [
     officialUrl: "https://www.rbcroyalbank.com/credit-cards/rewards/rbc-ion-visa.html",
     sourceLabel: "RBC Royal Bank",
     sourceVerifiedAt: SOURCE_VERIFIED_AT,
-    imageUrl: "https://www.rbcroyalbank.com/credit-cards/canada/rewards/images/rbc-ion-visa.webp",
+    imageUrl: "/cards/rbc-ion-visa.webp",
     badges: ["No annual fee", "Build credit", "Avion points"],
     art: { tone: "slate", last4: "1400" },
     rewardRates: {
@@ -193,7 +192,7 @@ const cards: CardProduct[] = [
     officialUrl: "https://www.mbna.ca/en/credit-cards/low-interest",
     sourceLabel: "MBNA Canada",
     sourceVerifiedAt: SOURCE_VERIFIED_AT,
-    imageUrl: "https://www.mbna.ca/content/dam/mbna/images/credit-cards/true-line-en.png",
+    imageUrl: "/cards/mbna-true-line.png",
     badges: ["No annual fee", "Low interest", "Balance focus"],
     art: { tone: "red", last4: "1299" },
     noFee: true,

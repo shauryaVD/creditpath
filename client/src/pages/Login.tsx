@@ -23,11 +23,14 @@ export function Login() {
   return (
     <AuthFrame title="Welcome back" subtitle="Sign in to view card readiness, spending insights, and recommendations.">
       <form className="space-y-4" onSubmit={handleSubmit}>
-        <Field label="Email" value={email} onChange={setEmail} type="email" />
-        <Field label="Password" value={password} onChange={setPassword} type="password" />
-        {error ? <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div> : null}
+        <Field label="Email" value={email} onChange={setEmail} type="email" autoComplete="email" />
+        <Field label="Password" value={password} onChange={setPassword} type="password" autoComplete="current-password" />
+        {error ? <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div> : null}
         <button className="btn-primary w-full" type="submit">Login</button>
       </form>
+      <div className="mt-4 rounded-md border border-brand-100 bg-brand-50 p-3 text-xs leading-5 text-brand-700">
+        <span className="font-bold">Demo sign-in is prefilled.</span> Use it to explore the walkthrough, or replace the details with your own local account.
+      </div>
       <p className="mt-5 text-center text-sm text-muted">
         New to CreditPath? <Link className="font-semibold text-brand-700" to="/signup">Create an account</Link>
       </p>
@@ -71,17 +74,24 @@ export function Field({
   label,
   value,
   onChange,
-  type = "text"
+  type = "text",
+  autoComplete,
+  hint,
+  error
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
+  autoComplete?: string;
+  hint?: string;
+  error?: string;
 }) {
   return (
     <label className="block">
-      <span className="label">{label}</span>
-      <input className="input mt-1" type={type} value={value} onChange={(event) => onChange(event.target.value)} required />
+      <span className="flex items-center justify-between gap-3"><span className="label">{label}</span>{hint ? <span className="text-xs text-muted">{hint}</span> : null}</span>
+      <input className={`input mt-1 ${error ? "border-red-400 focus:border-red-500 focus:ring-red-100" : ""}`} type={type} value={value} onChange={(event) => onChange(event.target.value)} autoComplete={autoComplete} aria-invalid={Boolean(error)} required />
+      {error ? <span className="mt-1 block text-xs font-medium text-red-700">{error}</span> : null}
     </label>
   );
 }

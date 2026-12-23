@@ -1,27 +1,42 @@
 import { useEffect, useState } from "react";
 import { getProfile, saveProfile } from "../api";
 
+type ProfileForm = {
+  income: string;
+  student: boolean;
+  carriesBalance: boolean;
+  priority: "cashback" | "travel" | "low-interest" | "build-credit";
+  creditScoreRange: "unknown" | "poor" | "fair" | "good" | "excellent";
+  monthlyDebtPayment: string;
+};
+
+function cleanCurrencyInput(value: string) {
+  return value.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+}
+
 export function Profile() {
-  const [form, setForm] = useState({
-    income: 45000,
+  const [form, setForm] = useState<ProfileForm>({
+    income: "",
     student: false,
     carriesBalance: false,
     priority: "cashback" as const,
     creditScoreRange: "unknown" as const,
-    monthlyDebtPayment: 0
+    monthlyDebtPayment: ""
   });
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     getProfile().then((profile) => {
       if (profile) {
         setForm({
-          income: profile.income,
+          income: String(profile.income),
           student: profile.student,
           carriesBalance: profile.carriesBalance,
           priority: profile.priority,
           creditScoreRange: profile.creditScoreRange,
-          monthlyDebtPayment: profile.monthlyDebtPayment
+          monthlyDebtPayment: String(profile.monthlyDebtPayment)
         });
       }
     });
@@ -29,26 +44,51 @@ export function Profile() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    await saveProfile(form);
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 2000);
+    setError("");
+    const income = Number(form.income);
+    const monthlyDebtPayment = Number(form.monthlyDebtPayment || 0);
+
+    if (form.income === "" || !Number.isSafeInteger(income) || income < 0 || !Number.isSafeInteger(monthlyDebtPayment) || monthlyDebtPayment < 0) {
+      setError("Enter whole-dollar amounts of $0 or more.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await saveProfile({
+        income,
+        student: form.student,
+        carriesBalance: form.carriesBalance,
+        priority: form.priority,
+        creditScoreRange: form.creditScoreRange,
+        monthlyDebtPayment
+      });
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 2000);
+    } catch {
+      setError("We could not save your profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <h1 className="text-3xl font-bold">Profile</h1>
-        <p className="mt-1 text-sm text-muted">Basic financial context used for transparent card matching.</p>
+        <p className="mt-1 text-sm text-muted">Basic financial context used for transparent card matching. Use demo values only.</p>
       </div>
       <form className="panel space-y-5 p-5" onSubmit={handleSubmit}>
         <div className="grid gap-4 md:grid-cols-2">
           <label>
             <span className="label">Annual income</span>
-            <input className="input mt-1" type="number" value={form.income} onChange={(e) => setForm({ ...form, income: Number(e.target.value) })} />
+            <input className="input mt-1" type="text" inputMode="numeric" pattern="[0-9]*" placeholder="60,000" value={form.income} onChange={(e) => setForm({ ...form, income: cleanCurrencyInput(e.target.value) })} required />
+            <span className="mt-1 block text-xs text-muted">Whole dollars. Leading zeros are removed automatically.</span>
           </label>
           <label>
             <span className="label">Monthly debt payment</span>
-            <input className="input mt-1" type="number" value={form.monthlyDebtPayment} onChange={(e) => setForm({ ...form, monthlyDebtPayment: Number(e.target.value) })} />
+            <input className="input mt-1" type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" value={form.monthlyDebtPayment} onChange={(e) => setForm({ ...form, monthlyDebtPayment: cleanCurrencyInput(e.target.value) })} />
+            <span className="mt-1 block text-xs text-muted">Whole dollars per month. Leave blank if none.</span>
           </label>
           <label>
             <span className="label">Credit score range</span>
@@ -81,9 +121,10 @@ export function Profile() {
           </label>
         </div>
         <div className="flex items-center gap-3">
-          <button className="btn-primary" type="submit">Save profile</button>
+          <button className="btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
           {saved ? <span className="text-sm font-semibold text-mint-700">Profile saved</span> : null}
         </div>
+        {error ? <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div> : null}
       </form>
     </div>
   );

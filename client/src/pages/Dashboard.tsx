@@ -9,14 +9,35 @@ export function Dashboard() {
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
   const [summary, setSummary] = useState<SpendingSummary | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => {
-    Promise.all([getRecommendation(), getTransactions()]).then(([rec, tx]) => {
+  async function loadDashboard() {
+    setIsLoading(true);
+    setLoadError(false);
+
+    try {
+      const [rec, tx] = await Promise.all([getRecommendation(), getTransactions()]);
       setRecommendation(rec.recommendation);
       setSummary(tx.summary);
       setTransactions(tx.transactions.slice(0, 5));
-    });
+    } catch {
+      // Keep a failed refresh from presenting stale recommendation or spending data as current.
+      setRecommendation(null);
+      setSummary(null);
+      setTransactions([]);
+      setLoadError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadDashboard();
   }, []);
+
+  const cardLabel = isLoading ? "Loading" : loadError ? "Unavailable" : recommendation?.cardType ?? "Profile needed";
+  const eligibilityLabel = isLoading ? "Checking" : loadError ? "Unavailable" : recommendation ? "Review ready" : "Incomplete";
 
   return (
     <div className="space-y-5">
@@ -28,11 +49,18 @@ export function Dashboard() {
         <div className="rounded-md bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-600">Demo decisioning only</div>
       </div>
 
+      {loadError ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700" role="alert">
+          <span>We could not load your dashboard. Your profile and transactions have not changed.</span>
+          <button className="font-bold underline" type="button" onClick={() => void loadDashboard()}>Try again</button>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-4">
-        <StatCard label="Recommended card" value={recommendation?.cardType ?? "Profile needed"} helper={`${recommendation?.confidence ?? 0}% rule confidence`} />
-        <StatCard label="Monthly spend" value={`$${(summary?.monthlyTotal ?? 0).toFixed(2)}`} helper="Latest tracked month" />
-        <StatCard label="Top category" value={summary?.topCategory ?? "No data"} helper="Based on uploaded transactions" />
-        <StatCard label="Eligibility estimate" value={recommendation ? "Review ready" : "Incomplete"} helper="Not an approval guarantee" />
+        <StatCard label="Recommended card" value={cardLabel} helper={recommendation ? `${recommendation.confidence}% rule confidence` : isLoading ? "Checking your profile" : loadError ? "Recommendation service unavailable" : "Complete your profile"} />
+        <StatCard label="Monthly spend" value={isLoading ? "Loading" : loadError ? "Unavailable" : `$${(summary?.monthlyTotal ?? 0).toFixed(2)}`} helper="Latest tracked month" />
+        <StatCard label="Top category" value={isLoading ? "Loading" : loadError ? "Unavailable" : summary?.topCategory ?? "No data"} helper="Based on uploaded transactions" />
+        <StatCard label="Eligibility estimate" value={eligibilityLabel} helper="Not an approval guarantee" />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
@@ -49,7 +77,7 @@ export function Dashboard() {
         <section className="panel p-5">
           <h2 className="text-lg font-bold">Why this card</h2>
           <div className="mt-4 space-y-3">
-            {(recommendation?.reasons ?? ["Complete your profile to unlock a card recommendation."]).map((reason) => (
+            {(recommendation?.reasons ?? [isLoading ? "Checking your profile and spending signals." : loadError ? "Retry when the recommendation service is available." : "Complete your profile to unlock a card recommendation."]).map((reason) => (
               <div className="flex gap-3 rounded-md bg-brand-50 p-3 text-sm text-ink" key={reason}>
                 <CheckCircle2 className="mt-0.5 text-brand-700" size={18} />
                 <span>{reason}</span>

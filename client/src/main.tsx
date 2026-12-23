@@ -3,7 +3,6 @@ import ReactDOM from "react-dom/client";
 import { Navigate, Route, BrowserRouter as Router, Routes, useLocation } from "react-router-dom";
 import { AppShell } from "./ui/AppShell";
 import { AuthProvider, useAuth } from "./state/AuthContext";
-import { Admin } from "./pages/Admin";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
 import { Profile } from "./pages/Profile";
@@ -43,7 +42,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/transactions" element={<Protected><Transactions /></Protected>} />
           <Route path="/recommendations" element={<Protected><Recommendations /></Protected>} />
           <Route path="/process-intelligence" element={<Protected><ProcessIntelligence /></Protected>} />
-          <Route path="/admin" element={<Protected><Admin /></Protected>} />
         </Routes>
       </Router>
     </AuthProvider>

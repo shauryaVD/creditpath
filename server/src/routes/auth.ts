@@ -16,7 +16,7 @@ export function authRoutes(users: UserRepository) {
         name: input.name,
         email: input.email,
         passwordHash: await hashPassword(input.password),
-        role: input.email.includes("admin") ? "admin" : "user"
+        role: "user"
       });
 
       if (!user) return res.status(500).json({ error: "Unable to create user" });
