@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getProfile, saveProfile } from "../api";
+import { useLocation, useNavigate } from "react-router-dom";
 
 type ProfileForm = {
   income: string;
@@ -15,9 +16,12 @@ function cleanCurrencyInput(value: string) {
 }
 
 export function Profile() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const onboarding = location.state as { onboarding?: boolean; student?: boolean } | null;
   const [form, setForm] = useState<ProfileForm>({
     income: "",
-    student: false,
+    student: onboarding?.student === true,
     carriesBalance: false,
     priority: "cashback" as const,
     creditScoreRange: "unknown" as const,
@@ -63,6 +67,10 @@ export function Profile() {
         creditScoreRange: form.creditScoreRange,
         monthlyDebtPayment
       });
+      if (onboarding?.onboarding) {
+        navigate("/recommendations", { replace: true });
+        return;
+      }
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2000);
     } catch {
@@ -77,6 +85,7 @@ export function Profile() {
       <div>
         <h1 className="text-3xl font-bold">Profile</h1>
         <p className="mt-1 text-sm text-muted">Basic financial context used for transparent card matching. Use demo values only.</p>
+        {onboarding?.onboarding ? <p className="mt-2 text-sm font-semibold text-brand-700">Complete your profile to see your card recommendations.</p> : null}
       </div>
       <form className="panel space-y-5 p-5" onSubmit={handleSubmit}>
         <div className="grid gap-4 md:grid-cols-2">
@@ -121,7 +130,7 @@ export function Profile() {
           </label>
         </div>
         <div className="flex items-center gap-3">
-          <button className="btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
+          <button className="btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : onboarding?.onboarding ? "See recommendations" : "Save profile"}</button>
           {saved ? <span className="text-sm font-semibold text-mint-700">Profile saved</span> : null}
         </div>
         {error ? <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div> : null}
