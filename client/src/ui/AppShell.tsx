@@ -1,4 +1,4 @@
-import { Activity, BarChart3, Gauge, LogOut, Sparkles, UserRound, WalletCards } from "lucide-react";
+import { Activity, BarChart3, BriefcaseBusiness, Gauge, LogOut, Sparkles, UserRound, WalletCards } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../state/AuthContext";
 
@@ -7,6 +7,7 @@ const nav = [
   { to: "/profile", label: "Profile", icon: UserRound },
   { to: "/transactions", label: "Transactions", icon: BarChart3 },
   { to: "/recommendations", label: "Recommendations", icon: WalletCards },
+  { to: "/business", label: "Business tools", icon: BriefcaseBusiness },
   { to: "/process-intelligence", label: "Process Intel", icon: Activity }
 ];
 

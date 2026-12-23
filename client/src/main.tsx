@@ -10,6 +10,7 @@ import { ProcessIntelligence } from "./pages/ProcessIntelligence";
 import { Recommendations } from "./pages/Recommendations";
 import { Signup } from "./pages/Signup";
 import { Transactions } from "./pages/Transactions";
+import { BusinessTools } from "./pages/BusinessTools";
 import "./styles.css";
 
 function Protected({ children }: { children: React.ReactNode }) {
@@ -41,6 +42,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/transactions" element={<Protected><Transactions /></Protected>} />
           <Route path="/recommendations" element={<Protected><Recommendations /></Protected>} />
+          <Route path="/business" element={<Protected><BusinessTools /></Protected>} />
           <Route path="/process-intelligence" element={<Protected><ProcessIntelligence /></Protected>} />
         </Routes>
       </Router>
